@@ -1158,13 +1158,15 @@ public class Database {
         fks.addAll(entity.getForeignKeys());
       }
     }
-    for (DbClass cls : withParents) {
-      DbTable table = metadata.getTables().get(cls.getName());
-      commands.upgradeParent(connection, table, cls);
-    }
-    for (DbRole role : fks) {
-      DbTable table = metadata.getTables().get(role.getEntity().getName());
-      commands.upgradeForeignKey(connection, table, role);
+    if (commands.isConstraintsEnabled()) {
+      for (DbClass cls : withParents) {
+        DbTable table = metadata.getTables().get(cls.getName());
+        commands.upgradeParent(connection, table, cls);
+      }
+      for (DbRole role : fks) {
+        DbTable table = metadata.getTables().get(role.getEntity().getName());
+        commands.upgradeForeignKey(connection, table, role);
+      }
     }
     for (String name : tablesRemoved) {
       commands.dropTable(connection, name);

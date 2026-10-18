@@ -28,18 +28,20 @@ import com.palisand.bones.persist.MySqlCommands;
 import com.palisand.bones.persist.OracleCommands;
 import com.palisand.bones.persist.PostgresqlCommands;
 import com.palisand.bones.persist.Query;
+import com.palisand.bones.persist.SqliteCommands;
 import com.palisand.bones.persist.StaleObjectException;
 import com.palisand.bones.persist.test.V2.TypeTest;
 
 class UpgradeTest {
   private DB type = DB.H2;
+  private boolean enableConstraints = true;
 
   public enum DB {
-    H2, PG, ORA, MYS, MSSQL
+    H2, PG, ORA, MYS, MSSQL, SLITE
   }
 
   public boolean supportsLargeObjects() {
-    return type != DB.PG;
+    return type != DB.PG && type != DB.SLITE;
   }
 
   Connection getConnection() throws Exception {
@@ -66,6 +68,9 @@ class UpgradeTest {
         return DriverManager.getConnection(
             "jdbc:sqlserver://localhost:1433;trustServerCertificate=true;database=persisttest",
             "ties", "Ti3sTi3s");
+      case SLITE:
+        Class.forName("org.sqlite.JDBC");
+        return DriverManager.getConnection("jdbc:sqlite:target/persisttest.db");
     }
     return null;
   }
@@ -73,17 +78,26 @@ class UpgradeTest {
   Database newDatabase() {
     switch (type) {
       case PG:
-        return new Database(() -> new PostgresqlCommands().logger(str -> System.out.println(str)));
+        return new Database(() -> new PostgresqlCommands().logger(str -> System.out.println(str))
+            .constraintsEnabled(enableConstraints));
       case H2:
-        return new Database(() -> new CommandScheme().logger(str -> System.out.println(str)));
+        return new Database(() -> new CommandScheme().logger(str -> System.out.println(str))
+            .constraintsEnabled(enableConstraints));
       case ORA:
-        return new Database(() -> new OracleCommands().logger(str -> System.out.println(str)));
+        return new Database(() -> new OracleCommands().logger(str -> System.out.println(str))
+            .constraintsEnabled(enableConstraints));
       case MYS:
-        return new Database(() -> new MySqlCommands().logger(str -> System.out.println(str)));
+        return new Database(() -> new MySqlCommands().logger(str -> System.out.println(str))
+            .constraintsEnabled(enableConstraints));
       case MSSQL:
-        return new Database(() -> new MsSqlServerCommands().logger(str -> System.out.println(str)));
+        return new Database(() -> new MsSqlServerCommands().logger(str -> System.out.println(str))
+            .constraintsEnabled(enableConstraints));
+      case SLITE:
+        return new Database(() -> new SqliteCommands().logger(str -> System.out.println(str))
+            .constraintsEnabled(false));
     }
-    return new Database(() -> new CommandScheme().logger(str -> System.out.println(str)));
+    return new Database(() -> new CommandScheme().logger(str -> System.out.println(str))
+        .constraintsEnabled(enableConstraints));
   }
 
   @Test

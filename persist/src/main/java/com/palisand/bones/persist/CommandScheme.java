@@ -126,6 +126,13 @@ public class CommandScheme {
   private boolean indexForFkNeeded = true;
   @Getter
   final Map<String, PreparedStatement> queryCache = new ConcurrentHashMap<>();
+  @Getter
+  private boolean constraintsEnabled = true;
+
+  public CommandScheme constraintsEnabled(boolean value) {
+    constraintsEnabled = value;
+    return this;
+  }
 
   @Getter
   @Setter

@@ -21,7 +21,7 @@ As extra it includes a simple GUI JDBC SQL tool that will connect to any databas
 - Autoincrementing fields as primary key fields
 - Object versioning and full support of the optimistic locking strategy
 - Object inheritance with fully supported polymorphism
-- 1-to-1 and 1-to-many relationships through foreignkeys constraints with indices.
+- 1-to-1 and 1-to-many relationships through foreignkeys constraints with indices. The foreignkey constraints are optional.
 - many-to-many relationships through an explicit relationship object
 - automatic creation of tables and automatic upgrades for many scenarios
 - Flexible query mechanism to select one or more objects or function results in one statement
@@ -34,7 +34,10 @@ The library has been tested with:
 - MS SQL Server 2019
 - PostgreSQL 17.5
 - MySQL 8.0
+- Sqlite 3.53
 - H2 as testing database.
+
+In Sqlite constraints are disabled, because it does not have a way to upgrade constraints when a schema has changed. 
 
 # Getting started
 
@@ -176,6 +179,7 @@ In the second statement you create a database object. The  argument is a Supplie
 - MS SQL Server: MsSqlServerCommands
 - PostgreSQL: PostgresqlCommands
 - MySQL: MySqlCommands
+- Sqlite: SqliteCommands
 - H2: CommandScheme
 
 You can use the logger method to add a Consumer that can handle logging statements. You may use any of your favorite logging frameworks like log4j or slf4j or bones.log for that matter. When you use that statement the library will use the consumer to send the SQL statement it uses.
