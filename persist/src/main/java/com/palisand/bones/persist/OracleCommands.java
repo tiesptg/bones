@@ -23,6 +23,8 @@ public class OracleCommands extends CommandScheme {
       return "LONG RAW";
     } else if (type == JDBCType.TIME || type == JDBCType.DATE) {
       return "TIMESTAMP";
+    } else if (type == JDBCType.BOOLEAN) {
+      return "SMALLINT";
     }
     return super.typeName(type, cls, size, scale);
   }
