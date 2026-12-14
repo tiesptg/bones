@@ -192,7 +192,9 @@ public class Editor extends JFrame implements TreeSelectionListener {
       dataPane.setDividerLocation(config.dataPaneWidth);
       lastDirectory = new File(config.getLastDirectory());
       recentDocuments.clear();
-      recentDocuments.addAll(config.recentDocuments);
+      if (config.recentDocuments != null) {
+        recentDocuments.addAll(config.recentDocuments);
+      }
     } catch (Exception ex) {
       if (!(ex instanceof FileNotFoundException)) {
         handleException(ex);
