@@ -33,7 +33,7 @@ import com.palisand.bones.persist.StaleObjectException;
 import com.palisand.bones.persist.test.V2.TypeTest;
 
 class UpgradeTest {
-  private DB type = DB.PG;
+  private DB type = DB.H2;
   private boolean enableConstraints = true;
 
   public enum DB {
@@ -551,6 +551,25 @@ class UpgradeTest {
         }
       });
 
+      database.transaction(connection, () -> {
+        try (Query<Integer> query =
+            database.newQuery(connection, Integer.class).select("count(*)").from(V2.Person.class)) {
+          Integer count = query.next();
+          assertNotNull(count);
+          System.out.println("Total = " + count);
+        }
+      });
+      database.transaction(connection, () -> {
+        try (Query<String> query = database.newQuery(connection, String.class).select("name")
+            .from(V2.Person.class).groupBy("name").orderBy("name")) {
+          for (String count = query.next(); count != null; count = query.next()) {
+            System.out.println(count);
+          }
+        }
+      });
+
+
+
       System.out.println();
       System.out.println("select friends in one statement");
       database.transaction(connection, () -> {
@@ -584,7 +603,9 @@ class UpgradeTest {
           database.delete(connection, person);
         }
       });
-    } catch (Exception ex) {
+    } catch (
+
+    Exception ex) {
       ex.printStackTrace();
       fail();
     }

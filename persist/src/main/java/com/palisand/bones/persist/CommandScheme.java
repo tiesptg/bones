@@ -77,7 +77,7 @@ public class CommandScheme {
     RS_GETTERS.put(double.class, (rs, pos) -> rs.getDouble(pos));
     STMT_SETTERS.put(double.class, (rs, pos, value) -> rs.setDouble(pos, (Double) value));
     RS_GETTERS.put(Double.class, (rs, pos) -> rs.getDouble(pos));
-    STMT_SETTERS.put(double.class, (rs, pos, value) -> rs.setDouble(pos, (Double) value));
+    STMT_SETTERS.put(Double.class, (rs, pos, value) -> rs.setDouble(pos, (Double) value));
     RS_GETTERS.put(LocalDate.class, (rs, pos) -> rs.getObject(pos, LocalDate.class));
     STMT_SETTERS.put(LocalDate.class, (rs, pos, value) -> rs.setObject(pos, value));
     RS_GETTERS.put(byte[].class, (rs, pos) -> rs.getBytes(pos));
@@ -111,10 +111,10 @@ public class CommandScheme {
     INCREMENTERS.put(Integer.class, i -> (Integer) i + 1);
     INCREMENTERS.put(long.class, i -> (Long) i + 1);
     INCREMENTERS.put(Long.class, i -> (Long) i + 1);
-    INCREMENTERS.put(short.class, i -> (Short) i + 1);
-    INCREMENTERS.put(Short.class, i -> (Short) i + 1);
-    INCREMENTERS.put(byte.class, i -> (Byte) i + 1);
-    INCREMENTERS.put(Byte.class, i -> (Byte) i + 1);
+    INCREMENTERS.put(short.class, i -> (Short) i + Short.valueOf((short) 1));
+    INCREMENTERS.put(Short.class, i -> (Short) i + Short.valueOf((short) 1));
+    INCREMENTERS.put(byte.class, i -> (Byte) i + Byte.valueOf((byte) 1));
+    INCREMENTERS.put(Byte.class, i -> (Byte) i + Byte.valueOf((byte) 1));
   }
 
   static final String FOREIGN_KEY_PREFIX = "fk_";
@@ -330,7 +330,9 @@ public class CommandScheme {
   }
 
   void log(String str) {
-    this.logger.accept(str);
+    if (str != null) {
+      this.logger.accept(str);
+    }
   }
 
   RsGetter getRsGetter(Class<?> cls) {
@@ -819,7 +821,7 @@ public class CommandScheme {
       DbClass root = entity.getRoot();
       if (root.hasSubTypeField()) {
         sqlComma.next(sql);
-        sql.append(entity.getName());
+        sql.append(root.getName());
         sql.append('.');
         sql.append(SUBTYPE_FIELD);
       }
@@ -921,7 +923,7 @@ public class CommandScheme {
         if (value != null) {
           field.stmtSet(stmt, index++, value);
         } else {
-          stmt.setNull(index++, getJDBCType(field.getType()).ordinal());
+          stmt.setNull(index++, toSqlType(getJDBCType(field.getType())));
         }
         nextValue(sql, value);
       }
@@ -995,7 +997,7 @@ public class CommandScheme {
         if (value != null) {
           field.stmtSet(stmt, index++, value);
         } else {
-          stmt.setNull(index++, getJDBCType(field.getType()).ordinal());
+          stmt.setNull(index++, toSqlType(getJDBCType(field.getType())));
         }
         nextValue(sql, value);
       }
@@ -1042,6 +1044,9 @@ public class CommandScheme {
       sql = new StringBuilder(stmts.getRefreshSql());
     }
     object = cache(entity, object);
+    // Here we ensure entity is the real class of the object even when it was cached as different
+    // class
+    entity = Database.getDbClass(object.getClass());
     String currentSubtype = entity.getLabel();
     List<DbClass> types = entity.getTypeHierarchy();
     int index = 1;

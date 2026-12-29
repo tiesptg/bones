@@ -1063,6 +1063,8 @@ public class Database {
    */
   public void rollback(Connection connection) throws SQLException {
     connection.rollback();
+    CommandScheme commands = getCommands(connection);
+    commands.clearCache();
   }
 
   /**

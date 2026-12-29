@@ -36,6 +36,7 @@ import lombok.Setter;
  * @param <X> either a record type, a persistent class or a simple type
  */
 public class Query<X> implements Closeable {
+  private static final String RESULT = "result";
 
   private record Join(DbClass fromClass, String alias, DbClass toClass, DbSearchMethod role,
       String joinType) {
@@ -248,8 +249,8 @@ public class Query<X> implements Closeable {
     }
     if (position == 0) {
       selectObjects.add(queryType);
-      selectAliases.add("result");
-      return makeColumn(column, "result");
+      selectAliases.add(RESULT);
+      return makeColumn(column, RESULT);
     }
     throw new SQLException("queryType is not a record and more then one rows are selected");
   }
@@ -313,6 +314,7 @@ public class Query<X> implements Closeable {
     }
     String[] parts = path.substring(1).split("\\.");
     String pAlias = parts[0];
+    // this loop fails when there are 3 segments. We have to test
     for (int i = 1; i < parts.length - 2; ++i) {
       pAlias = addJoin(pAlias, parts[i], " LEFT OUTER JOIN ", "x" + (aliasPostfix++));
     }
@@ -674,6 +676,8 @@ public class Query<X> implements Closeable {
       }
     } else if (queryType.isInstance(row.get(froms.first()))) {
       result = (X) row.get(froms.first());
+    } else {
+      result = (X) row.get(RESULT);
     }
     linkObjects(froms, row);
     return result;
