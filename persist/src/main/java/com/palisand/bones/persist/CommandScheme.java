@@ -111,10 +111,10 @@ public class CommandScheme {
     INCREMENTERS.put(Integer.class, i -> (Integer) i + 1);
     INCREMENTERS.put(long.class, i -> (Long) i + 1);
     INCREMENTERS.put(Long.class, i -> (Long) i + 1);
-    INCREMENTERS.put(short.class, i -> (Short) i + Short.valueOf((short) 1));
-    INCREMENTERS.put(Short.class, i -> (Short) i + Short.valueOf((short) 1));
-    INCREMENTERS.put(byte.class, i -> (Byte) i + Byte.valueOf((byte) 1));
-    INCREMENTERS.put(Byte.class, i -> (Byte) i + Byte.valueOf((byte) 1));
+    INCREMENTERS.put(short.class, i -> (short) ((Short) i + 1));
+    INCREMENTERS.put(Short.class, i -> (short) ((Short) i + 1));
+    INCREMENTERS.put(byte.class, i -> (byte) ((Byte) i + 1));
+    INCREMENTERS.put(Byte.class, i -> (byte) ((Byte) i + 1));
   }
 
   static final String FOREIGN_KEY_PREFIX = "fk_";
@@ -330,7 +330,7 @@ public class CommandScheme {
   }
 
   void log(String str) {
-    if (str != null) {
+    if (logger != null && str != null) {
       this.logger.accept(str);
     }
   }
@@ -821,7 +821,7 @@ public class CommandScheme {
       DbClass root = entity.getRoot();
       if (root.hasSubTypeField()) {
         sqlComma.next(sql);
-        sql.append(root.getName());
+        sql.append(Query.getAlias(root, entity, entity.getName()));
         sql.append('.');
         sql.append(SUBTYPE_FIELD);
       }
@@ -1037,16 +1037,16 @@ public class CommandScheme {
   }
 
   Object refresh(Connection connection, DbClass entity, Object object) throws SQLException {
+    object = cache(entity, object);
+    // Here we ensure entity is the real class of the object even when it was cached as different
+    // class
+    entity = Database.getDbClass(object.getClass());
     Statements stmts = getRefreshStatement(connection, entity);
     PreparedStatement stmt = stmts.getRefresh();
     StringBuilder sql = null;
     if (logger != null) {
       sql = new StringBuilder(stmts.getRefreshSql());
     }
-    object = cache(entity, object);
-    // Here we ensure entity is the real class of the object even when it was cached as different
-    // class
-    entity = Database.getDbClass(object.getClass());
     String currentSubtype = entity.getLabel();
     List<DbClass> types = entity.getTypeHierarchy();
     int index = 1;

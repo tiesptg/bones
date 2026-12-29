@@ -314,8 +314,7 @@ public class Query<X> implements Closeable {
     }
     String[] parts = path.substring(1).split("\\.");
     String pAlias = parts[0];
-    // this loop fails when there are 3 segments. We have to test
-    for (int i = 1; i < parts.length - 2; ++i) {
+    for (int i = 1; i < parts.length - 1; ++i) {
       pAlias = addJoin(pAlias, parts[i], " LEFT OUTER JOIN ", "x" + (aliasPostfix++));
     }
     return addJoin(pAlias, parts[parts.length - 1], " LEFT OUTER JOIN ", alias);

@@ -2,17 +2,28 @@ package com.palisand.bones.persist;
 
 import java.sql.JDBCType;
 import java.util.UUID;
+import com.palisand.bones.persist.Database.RsGetter;
+import com.palisand.bones.persist.Database.StmtSetter;
 
 /**
  * The CommandScheme for the PostgreSQL database
  */
 public class PostgresqlCommands extends CommandScheme {
 
-  static {
-    RS_GETTERS.putAll(CommandScheme.RS_GETTERS);
-    STMT_SETTERS.putAll(CommandScheme.STMT_SETTERS);
-    RS_GETTERS.put(UUID.class, (rs, pos) -> rs.getObject(pos, UUID.class));
-    STMT_SETTERS.put(UUID.class, (rs, pos, value) -> rs.setObject(pos, value));
+  @Override
+  RsGetter getRsGetter(Class<?> cls) {
+    if (cls == UUID.class) {
+      return (rs, pos) -> rs.getObject(pos, UUID.class);
+    }
+    return super.getRsGetter(cls);
+  }
+
+  @Override
+  StmtSetter getStmtSetter(Class<?> cls) {
+    if (cls == UUID.class) {
+      return (rs, pos, value) -> rs.setObject(pos, value);
+    }
+    return super.getStmtSetter(cls);
   }
 
   @Override

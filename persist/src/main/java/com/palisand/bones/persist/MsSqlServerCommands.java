@@ -8,22 +8,34 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import com.palisand.bones.persist.Database.DbClass;
 import com.palisand.bones.persist.Database.DbField;
+import com.palisand.bones.persist.Database.RsGetter;
+import com.palisand.bones.persist.Database.StmtSetter;
 
 /**
  * The CommandScheme for MS SQL Server
  */
 public class MsSqlServerCommands extends CommandScheme {
 
-  static {
-    RS_GETTERS.put(BigInteger.class, (rs, pos) -> {
-      BigDecimal value = rs.getObject(pos, BigDecimal.class);
-      if (value != null) {
-        return value.toBigInteger();
-      }
-      return null;
-    });
-    STMT_SETTERS.put(BigInteger.class,
-        (rs, pos, value) -> rs.setObject(pos, new BigDecimal((BigInteger) value)));
+  @Override
+  RsGetter getRsGetter(Class<?> cls) {
+    if (cls == BigInteger.class) {
+      return (rs, pos) -> {
+        BigDecimal value = rs.getObject(pos, BigDecimal.class);
+        if (value != null) {
+          return value.toBigInteger();
+        }
+        return null;
+      };
+    }
+    return super.getRsGetter(cls);
+  }
+
+  @Override
+  StmtSetter getStmtSetter(Class<?> cls) {
+    if (cls == BigInteger.class) {
+      return (rs, pos, value) -> rs.setObject(pos, new BigDecimal((BigInteger) value));
+    }
+    return super.getStmtSetter(cls);
   }
 
   @Override
